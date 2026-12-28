@@ -1,3 +1,14 @@
+/* Keep HN's original spacer widths in browsers without typed attr(). */
+@supports (width: calc(attr(indent type(<number>)) * 24px)) {
+  .comment-tree .ind[indent] {
+    --hnt-depth: attr(indent type(<number>));
+  }
+
+  .comment-tree .ind[indent] > img {
+    width: calc(var(--hnt-depth) * 24px);
+  }
+}
+
 .comment-tree .ind:has(> .hnt-toggle) {
   position: relative;
   padding-right: 23px;
