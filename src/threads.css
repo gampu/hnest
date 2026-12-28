@@ -9,6 +9,28 @@
   }
 }
 
+.comment-tree .comhead > a[href^="user?id="] {
+  font-size: 12px;
+  font-weight: 600;
+  color: #454540;
+}
+
+.comment-tree .comhead > a[href^="user?id="] + .age::before {
+  content: "";
+  display: inline-block;
+  width: 3px;
+  height: 3px;
+  margin: 0 5px 0 2px;
+  border-radius: 50%;
+  background: #888880;
+  vertical-align: 0.3em;
+}
+
+.comment-tree .comhead .age a {
+  font-size: 12px;
+  color: #64645f;
+}
+
 .comment-tree .ind:has(> .hnt-toggle) {
   position: relative;
   padding-right: 23px;
