@@ -2,6 +2,16 @@
   const tree = document.querySelector("table.comment-tree");
   if (!tree || tree.querySelector(".hnt-toggle")) return;
 
+  // Keep moderation and account actions that may share the navigation span.
+  for (const link of tree.querySelectorAll(".comhead .navs > a")) {
+    if (!/^(root|parent|prev|next)$/.test(link.textContent.trim())) continue;
+    link.hidden = true;
+    const separator = link.previousSibling;
+    if (separator?.nodeType === Node.TEXT_NODE) {
+      separator.data = separator.data.replace(/\s*\|\s*$/, "");
+    }
+  }
+
   // HN lists comments in depth-first order. Count descendants on this page,
   // including those hidden under an already-collapsed branch.
   const path = [];

@@ -30,4 +30,5 @@ requests and stores no data of its own.
 - Follow two sibling replies back to their shared parent.
 - Collapse a nested branch and verify that the next sibling remains visible.
 - Reopen the branch and check that lines realign after resizing the window.
-- Verify native parent, next, and reply links remain accessible.
+- Check that root, parent, prev and next are hidden without stray separators.
+- Verify that voting, reply links and comment permalinks remain accessible.
