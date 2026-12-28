@@ -1,3 +1,38 @@
+.comment-tree {
+  --hnt-indent: 24px;
+}
+
+/* HN's desktop table has a 796px minimum even just above its mobile breakpoint. */
+@media (750px < width <= 820px) {
+  #hnmain:has(.comment-tree) {
+    min-width: 0;
+    width: 100%;
+  }
+}
+
+@media (max-width: 750px) {
+  .comment-tree {
+    --hnt-indent: 16px;
+  }
+
+  /* HN's fixed-width inline-block links can widen an entire nested table. */
+  table.comment-tree .comment .commtext a {
+    display: inline;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 480px) {
+  .comment-tree {
+    --hnt-indent: 12px;
+  }
+
+  .comment-tree .comhead {
+    overflow-wrap: anywhere;
+  }
+}
+
 /* Keep HN's original spacer widths in browsers without typed attr(). */
 @supports (width: calc(attr(indent type(<number>)) * 24px)) {
   .comment-tree .ind[indent] {
@@ -5,7 +40,7 @@
   }
 
   .comment-tree .ind[indent] > img {
-    width: calc(var(--hnt-depth) * 24px);
+    width: calc(var(--hnt-depth) * var(--hnt-indent));
   }
 }
 
@@ -112,8 +147,9 @@
 .hnt-guide {
   position: absolute;
   top: 100%;
-  left: 3px;
-  width: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(16px, var(--hnt-indent));
   color: var(--line);
 }
 
@@ -121,7 +157,7 @@
 .hnt-guide > span {
   content: "";
   position: absolute;
-  left: 7px;
+  left: calc(50% - 1px);
   border-left: 2px solid;
   box-sizing: border-box;
 }
