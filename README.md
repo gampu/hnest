@@ -13,6 +13,9 @@ collapse the comment and its replies. Click **⊕** to reopen it. The count
 includes all replies on this page, even those inside collapsed branches.
 The vote arrow is a separate control.
 
+An orange **OP** badge marks comments by the story submitter. The submitter
+may be different from the author of the linked article.
+
 Use Tab to focus a toggle, then Enter or Space to collapse or expand.
 Nested branches keep their own collapsed state when you reopen a parent.
 

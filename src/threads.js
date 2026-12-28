@@ -2,6 +2,19 @@
   const tree = document.querySelector("table.comment-tree");
   if (!tree || tree.querySelector(".hnt-toggle")) return;
 
+  // A comment permalink may have a comment tree but no story byline.
+  const submitter = document.querySelector('.fatitem .subtext a[href^="user?id="]');
+  if (submitter) {
+    for (const author of tree.querySelectorAll('.comhead > a[href^="user?id="]')) {
+      if (author.href !== submitter.href) continue;
+      const badge = document.createElement("span");
+      badge.className = "hnt-op";
+      badge.textContent = "OP";
+      badge.title = "Original poster (story submitter)";
+      author.after(badge);
+    }
+  }
+
   // Keep moderation and account actions that may share the navigation span.
   for (const link of tree.querySelectorAll(".comhead .navs > a")) {
     if (!/^(root|parent|prev|next)$/.test(link.textContent.trim())) continue;
