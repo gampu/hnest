@@ -1,0 +1,106 @@
+.comment-tree .ind:has(> .hnt-toggle) {
+  position: relative;
+  padding-right: 23px;
+}
+
+.comment-tree .hnt-native,
+.comment-tree .hnt-count,
+.comment-tree .hnt-toggle[aria-expanded="false"] .hnt-guide {
+  display: none;
+}
+
+.comment-tree .comtr.coll .hnt-count {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 10px;
+  background: #f8e5d5;
+  color: #914009;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.comment-tree button.hnt-toggle {
+  position: absolute;
+  right: 0;
+  z-index: 1;
+  box-sizing: border-box;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #75756e;
+  cursor: pointer;
+  --line: #c6c5bc;
+}
+
+/* Draw the circle and strokes at a consistent size across platform fonts. */
+.hnt-toggle::before,
+.hnt-toggle::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+}
+
+.hnt-toggle::after {
+  inset: 10px 7px;
+  border: 0;
+  border-radius: 1px;
+  background: currentColor;
+}
+
+.comment-tree .hnt-toggle[aria-expanded="false"] {
+  color: #bb4800;
+  background: linear-gradient(currentColor, currentColor) center / 2px 8px no-repeat;
+}
+
+.comment-tree .hnt-toggle:is(:hover, :focus-visible) {
+  --line: #ef6608;
+  color: #d65100;
+  background-color: #ffe2cc;
+}
+
+.comment-tree .hnt-toggle:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 1px;
+}
+
+.comment-tree .comtr:has(.hnt-toggle:is(:hover, :focus-visible)) .comhead > a:first-child {
+  color: #b64300;
+  text-decoration: underline;
+}
+
+.hnt-guide {
+  position: absolute;
+  top: 100%;
+  left: 3px;
+  width: 16px;
+  color: var(--line);
+}
+
+.hnt-guide::before,
+.hnt-guide > span {
+  content: "";
+  position: absolute;
+  left: 7px;
+  border-left: 2px solid;
+  box-sizing: border-box;
+}
+
+.hnt-guide::before {
+  top: -1px;
+  bottom: 10px;
+  border-radius: 2px;
+}
+
+.hnt-guide > span {
+  height: 12px;
+  border-bottom: 2px solid;
+  border-bottom-left-radius: 10px;
+}

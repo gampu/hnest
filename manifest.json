@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "HN Threads",
+  "version": "0.1.0",
+  "description": "Follow and collapse Hacker News conversations with interactive thread guides.",
+  "content_scripts": [{
+    "matches": ["https://news.ycombinator.com/item?*"],
+    "css": ["src/threads.css"],
+    "js": ["src/threads.js"]
+  }]
+}
