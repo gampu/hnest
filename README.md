@@ -1,6 +1,12 @@
-# HN Threads
+# HNest — Better Hacker News Discussions
 
-Follow conversations on Hacker News with clickable thread lines.
+*Follow the conversation.*
+
+HNest is an open-source extension for Chrome and Brave. Click a thread line
+to collapse a branch, trace replies back to their parent, and reply or edit
+without leaving the discussion page.
+
+HNest is an independent project unaffiliated with Hacker News or Y Combinator.
 
 ## Try it locally
 

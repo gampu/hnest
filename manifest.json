@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "HN Threads",
+  "name": "HNest — Better Hacker News Discussions",
+  "short_name": "HNest",
   "version": "0.1.0",
-  "description": "Follow and collapse Hacker News conversations with interactive thread guides.",
+  "description": "Follow the conversation. Navigate Hacker News threads with clickable guides, collapse branches, and reply or edit inline.",
   "content_scripts": [{
     "matches": ["https://news.ycombinator.com/item?*"],
     "css": ["src/threads.css", "src/actions.css", "src/editor.css"],
