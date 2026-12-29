@@ -83,3 +83,7 @@ of another executable as needed. Only the tests require Node and Puppeteer.
 - Save a formatted edit and verify the discussion URL and collapsed branches
   stay unchanged. If saving fails, check that the draft remains editable.
 - Check that opening Delete focuses Cancel and cancelling preserves the comment.
+
+## License
+
+[MIT](LICENSE)
