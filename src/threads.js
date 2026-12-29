@@ -15,6 +15,11 @@
     }
   }
 
+  for (const link of tree.querySelectorAll('.comhead .age > a[href^="item?id="]')) {
+    const timestamp = link.parentElement.title;
+    link.title = timestamp ? "Comment permalink\n" + timestamp : "Comment permalink";
+  }
+
   // Keep moderation and account actions that may share the navigation span.
   for (const link of tree.querySelectorAll(".comhead .navs > a")) {
     if (!/^(root|parent|prev|next)$/.test(link.textContent.trim())) continue;
