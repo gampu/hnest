@@ -5,7 +5,7 @@
   "description": "Follow and collapse Hacker News conversations with interactive thread guides.",
   "content_scripts": [{
     "matches": ["https://news.ycombinator.com/item?*"],
-    "css": ["src/threads.css"],
-    "js": ["src/threads.js"]
+    "css": ["src/threads.css", "src/actions.css", "src/editor.css"],
+    "js": ["src/threads.js", "src/actions.js", "src/editor.js"]
   }]
 }

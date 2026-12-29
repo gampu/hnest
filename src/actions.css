@@ -1,0 +1,81 @@
+.comment-tree .hnt-vote-source {
+  display: none;
+}
+
+.comment-tree .hnt-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin: 4px 0 5px -5px;
+}
+
+.comment-tree .hnt-actions > :is(a, button):not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 26px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: #666660;
+  font: 600 11px Verdana, sans-serif;
+  text-decoration: none;
+  text-transform: capitalize;
+  cursor: pointer;
+}
+
+.comment-tree .hnt-actions > a:not([hidden]):hover {
+  background: #e8e8df;
+  color: #35352f;
+}
+
+.comment-tree .hnt-actions .hnt-vote:not([hidden]) {
+  width: 26px;
+  padding: 0;
+}
+
+.hnt-vote svg {
+  pointer-events: none;
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linejoin: round;
+  fill: none;
+}
+
+.hnt-down svg {
+  transform: rotate(180deg);
+}
+
+.hnt-vote[aria-pressed="true"] svg {
+  fill: currentColor;
+}
+
+.comment-tree .hnt-actions .hnt-up:not([hidden]):is(:enabled:hover, [aria-pressed="true"]) {
+  color: #c94a00;
+  background: #ffe6d1;
+}
+
+.comment-tree .hnt-actions .hnt-down:not([hidden]):is(:enabled:hover, [aria-pressed="true"]) {
+  color: #315eb5;
+  background: #e3ebfc;
+}
+
+.comment-tree .hnt-actions .hnt-vote:not([hidden]):disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.hnt-actions > :focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 1px;
+}
+
+.comment-tree .hnt-actions > a[href^="delete-confirm?"]:not([hidden]):is(:hover, :focus-visible) {
+  background: #fce5df;
+  color: #a12415;
+}

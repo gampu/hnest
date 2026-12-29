@@ -1,0 +1,101 @@
+.comment-tree .comtr:has(.hnt-reply) > td > table,
+.comment-tree .comtr .default:has(.hnt-reply) {
+  width: 100%;
+}
+
+.comment-tree .hnt-reply {
+  max-width: 640px;
+  margin: 8px 0 12px;
+  padding: 10px 12px;
+  background: #fffefa;
+  border: 1px solid #cfcec5;
+  border-radius: 9px;
+  color: #57564f;
+  font: 12px/1.4 Verdana, sans-serif;
+  overflow-wrap: anywhere;
+}
+
+.comment-tree .hnt-reply:focus-within {
+  border-color: #db762e;
+  box-shadow: 0 0 0 2px #ff660014;
+}
+
+.hnt-reply form {
+  margin: 0;
+}
+
+.hnt-reply label {
+  font-weight: 600;
+}
+
+.comment-tree .hnt-reply textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  margin: 7px 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #222;
+  font: 14px/1.45 Verdana, sans-serif;
+  resize: vertical;
+  outline: none;
+}
+
+.hnt-reply form > div,
+.hnt-reply:not(:has(form)) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.comment-tree .hnt-reply a {
+  margin-right: auto;
+  color: #605f58;
+  font-size: 11px;
+  text-decoration: underline;
+  white-space: normal;
+}
+
+.hnt-reply button {
+  padding: 6px 11px;
+  border: 0;
+  border-radius: 16px;
+  background: transparent;
+  color: #55544f;
+  font: 600 12px Verdana, sans-serif;
+  cursor: pointer;
+}
+
+.hnt-reply button:hover {
+  background: #efeee8;
+}
+
+.hnt-reply button[type="submit"] {
+  background: #bc4700;
+  color: white;
+}
+
+.hnt-reply button[type="submit"]:hover {
+  background: #993900;
+}
+
+.hnt-reply button[type="submit"]:disabled {
+  background: #ecebe6;
+  color: #77766e;
+  cursor: default;
+}
+
+.hnt-reply strong {
+  margin-right: auto;
+}
+
+.hnt-reply form[action="/xdelete"] button[type="submit"] {
+  background: #ab2c1e;
+}
+
+.hnt-reply form[action="/xdelete"] button[type="submit"]:hover {
+  background: #852114;
+}
