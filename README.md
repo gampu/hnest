@@ -78,14 +78,11 @@ tab, Ctrl-click or Cmd-click the action link.
 
 ## Privacy
 
-HNest runs on Hacker News item pages. It uses your existing HN session to
-load forms and send votes and comments directly to Hacker News. It doesn't
-send data to third parties.
+HNest sends your votes and submitted comments directly to Hacker News.
+It keeps your reading position in the tab’s session storage after a reply
+or deletion. There’s no tracking, analytics, or advertising.
 
-To restore your reading position after a reply or deletion, HNest saves
-comment IDs, the discussion query, a timestamp and your scroll position in
-the tab's session storage. It clears that record when it reads it on the
-next signed-in discussion page. Draft text stays in the open form.
+Read the [privacy policy](PRIVACY.md) for details.
 
 ## Contributing
 
