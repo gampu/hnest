@@ -4,6 +4,13 @@
   "short_name": "HNest",
   "version": "0.1.0",
   "description": "Follow the conversation. Navigate Hacker News threads with clickable guides, collapse branches, and reply or edit inline.",
+  "icons": {
+    "16": "icons/hnest-16.png",
+    "24": "icons/hnest-24.png",
+    "32": "icons/hnest-32.png",
+    "48": "icons/hnest-48.png",
+    "128": "icons/hnest-128.png"
+  },
   "content_scripts": [{
     "matches": ["https://news.ycombinator.com/item?*"],
     "css": ["src/threads.css", "src/actions.css", "src/editor.css"],
