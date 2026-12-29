@@ -1,89 +1,102 @@
-# HNest — Better Hacker News Discussions
+# <img src="icons/hnest-48.png" width="36" height="36" alt=""> HNest
 
 *Follow the conversation.*
 
-HNest is an open-source extension for Chrome and Brave. Click a thread line
-to collapse a branch, trace replies back to their parent, and reply or edit
-without leaving the discussion page.
+HNest is a Chrome and Brave extension that makes it easier to follow long
+[Hacker News](https://news.ycombinator.com/) discussions. Trace a reply back
+to its parent, fold away a branch you've finished reading, or write a reply
+right under the comment.
 
-HNest is an independent project unaffiliated with Hacker News or Y Combinator.
+## See the difference
 
-## Try it locally
+Who is **pinecone** replying to in this sample discussion? Follow the orange
+line back to **mapfold** at the top. The blue **You** badge marks your own
+reply at the bottom.
 
-1. Open `chrome://extensions` or `brave://extensions` and turn on Developer mode.
-2. Choose **Load unpacked** and select the folder containing this README and manifest.json.
-3. Open or refresh a Hacker News discussion with nested replies.
+| Hacker News | With HNest |
+| --- | --- |
+| ![Sample discussion with six comments and four levels of indentation](docs/before.png) | ![HNest highlights mapfold’s thread and shows Reply, Edit and Delete under your comment](docs/after.png) |
 
-Hover over a line to highlight its branch. Click the line or **⊖** to
-collapse the comment and its replies. Click **⊕** to reopen it. The count
-includes all replies on this page, even those inside collapsed branches.
-Use the arrows beside **Reply** to vote. An orange up arrow or blue down
-arrow indicates a vote you can undo by clicking it again. Undo your current
-vote before switching direction. Only actions offered by HN are shown.
+## Install HNest
 
-An orange **OP** badge marks comments by the story submitter. The submitter
-may be different from the author of the linked article.
+1. [Download the ZIP](https://github.com/gampu/hnest/archive/refs/heads/main.zip)
+   and unzip it somewhere you can leave the folder. You can also clone this repository.
+2. Open `chrome://extensions` in Chrome or `brave://extensions` in Brave.
+3. Turn on **Developer mode**, click **Load unpacked**, and select the
+   folder that contains `manifest.json`.
+4. Open a Hacker News discussion or refresh one you already have open.
 
-Use Tab to focus a toggle, then Enter or Space to collapse or expand.
-Nested branches keep their own collapsed state when you reopen a parent.
+There's no build step. You can start reading without signing in.
 
-Your own comments have a blue **You** badge and show the score after the
-timestamp. When signed in, use the actions beneath each comment.
+## Find your place
 
-- **Reply** opens a draft beneath the comment. After posting, the extension
-  keeps the parent in place when possible and brings your reply into view.
-- **Edit** loads your original text, including its formatting. Saving
-  updates the comment in place without leaving the discussion.
-- **Delete** asks for confirmation with **Cancel** focused by default.
-  After deletion, the discussion returns to your reading position.
+- **Hover over a line** to highlight a branch. Click the line or **⊖** to
+  collapse it. Click **⊕** to reopen it. Any branches you folded inside it
+  stay folded.
+- **Check the reply count** on a collapsed comment. It includes all nested
+  replies on the current page.
+- **Look for OP** to find the person who submitted the story. **You** marks
+  your own comments when you're signed in.
+- **Click a timestamp** to open a comment and its replies on their own page.
+  Copy the link to share that part of the discussion.
 
-HN limits when comments can be edited or deleted. Only one inline form
-can be open at a time. Drafts survive collapsing a thread but not a reload.
-Ctrl-click or Cmd-click an action link to open HN's regular page in a new tab.
+You can also use Tab to focus a thread toggle and Enter or Space to activate it.
 
-After editing the files, reload the extension on the extensions page, then
-refresh the discussion. No build step is required.
+## Join the conversation
 
-## Scope
+Sign in to Hacker News to vote and comment. HNest shows the actions HN makes
+available for each comment. If HN hasn't offered a reply link or a downvote
+arrow, you won't see one in HNest either.
 
-The content script runs on Hacker News item pages. It uses the comment rows
-already on the page and delegates collapsing and voting to HN. Opening an
-inline form requests it from HN. Edits follow HN's redirect in the background.
-Replies and deletions use normal form navigation. To restore your position
-after a reply or deletion, the extension briefly saves comment IDs, the discussion query,
-a timestamp and the scroll offset in the tab's session storage. It does not
-store drafts or send data to third parties.
+Click **Reply** to write beneath a comment. Here, the first branch is folded
+away so you can see pinecone’s comment while you type.
 
-## Automated browser tests
+<img src="docs/reply.png" width="630" alt="Inline reply to pinecone with the upvote highlighted and two replies collapsed under fernpath">
 
-Use Node.js 22.12 or newer and an installed Chrome or Brave browser.
-The test suite loads the unpacked extension in a temporary browser profile.
-It intercepts HN requests with local fixtures and blocks DNS resolution for
-news.ycombinator.com. No HN account is needed.
+After you post, HNest brings your reply into view and keeps the parent in
+place when it fits.
 
-```sh
-npm ci
-npm test
-BROWSER=/usr/bin/brave-browser npm test
-```
+- **Edit** lets you change your original text, including its formatting.
+  Saving updates the comment in place. If HNest can't confirm the save,
+  it keeps your draft open.
+- **Delete** asks you to confirm, then returns you to your reading position.
+- **Vote** with the arrows beside Reply. Click the highlighted arrow to undo
+  your vote before voting the other way.
 
-The default browser is `/usr/bin/google-chrome`. Set `BROWSER` to the path
-of another executable as needed. Only the tests require Node and Puppeteer.
+<details>
+<summary>See the edit form and delete confirmation</summary>
 
-## Manual test checklist
+| Edit your comment | Confirm deletion |
+| --- | --- |
+| ![An edited question with Cancel and Save changes buttons](docs/edit.png) | ![Delete confirmation with Cancel and Delete comment buttons](docs/delete.png) |
 
-- Follow two sibling replies back to their shared parent.
-- Collapse a nested branch and verify that the next sibling remains visible.
-- Reopen the branch and check that lines realign after resizing the window.
-- Check that root, parent, prev and next are hidden without stray separators.
-- Verify that voting, reply links and comment permalinks remain accessible.
-- Check that a signed-in reply opens under the intended comment and Cancel
-  restores the link. Signed-out users should still see HN's normal login flow.
-- Check that Edit opens the original text and Cancel leaves it unchanged.
-- Save a formatted edit and verify the discussion URL and collapsed branches
-  stay unchanged. If saving fails, check that the draft remains editable.
-- Check that opening Delete focuses Cancel and cancelling preserves the comment.
+</details>
+
+You can have one inline draft open at a time. Collapsing a branch keeps your
+draft, but **refreshing the page clears it**. To use HN's own form in a new
+tab, Ctrl-click or Cmd-click the action link.
+
+## Privacy
+
+HNest runs on Hacker News item pages. It uses your existing HN session to
+load forms and send votes and comments directly to Hacker News. It doesn't
+send data to third parties.
+
+To restore your reading position after a reply or deletion, HNest saves
+comment IDs, the discussion query, a timestamp and your scroll position in
+the tab's session storage. It clears that record when it reads it on the
+next signed-in discussion page. Draft text stays in the open form.
+
+## Contributing
+
+Found a thread that's hard to follow? [Open an issue](https://github.com/gampu/hnest/issues)
+with the discussion link, your browser, and what you expected to happen.
+
+To try a change, load your clone using the steps above. After editing the
+files, reload HNest on the extensions page and refresh the discussion.
+The [testing guide](tests/README.md) covers automated tests and manual checks.
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). HNest is an independent project unaffiliated with Hacker News
+or Y Combinator.
