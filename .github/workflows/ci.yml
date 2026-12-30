@@ -1,0 +1,77 @@
+name: HNest CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    name: Test on ${{ matrix.browser }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - browser: Chrome
+            executable: /usr/bin/google-chrome
+          - browser: Brave
+            executable: /usr/bin/brave-browser
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install Brave
+        if: matrix.browser == 'Brave'
+        run: |
+          repo=https://brave-browser-apt-release.s3.brave.com
+          sudo curl -fsSLo /usr/share/keyrings/brave-browser-archive-keyring.gpg "$repo/brave-browser-archive-keyring.gpg"
+          sudo curl -fsSLo /etc/apt/sources.list.d/brave-browser-release.sources "$repo/brave-browser.sources"
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends brave-browser
+
+      - run: npm ci --ignore-scripts
+
+      - name: Run browser tests
+        env:
+          BROWSER: ${{ matrix.executable }}
+        run: |
+          "$BROWSER" --version
+          npm test
+
+  package:
+    name: Package HNest
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build extension ZIP
+        run: |
+          git archive --format=zip --output=hnest.zip HEAD -- manifest.json src 'icons/*.png' LICENSE PRIVACY.md
+          unzip -t hnest.zip
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: hnest.zip
+          archive: false
+          if-no-files-found: error

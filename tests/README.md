@@ -17,6 +17,17 @@ BROWSER=/usr/bin/brave-browser npm test
 The default browser is `/usr/bin/google-chrome`. Set `BROWSER` to the path
 of another executable as needed. Only the tests require Node and Puppeteer.
 
+## GitHub Actions
+
+[HNest CI](https://github.com/gampu/hnest/actions/workflows/ci.yml) runs
+the same tests in parallel on Chrome and Brave for pull requests targeting
+`main` and pushes to `main`.
+
+After both browsers pass on a push, the workflow uploads `hnest.zip` under
+**Artifacts** on the run page. Sign in to GitHub to download it. Extract
+the ZIP and select the extracted folder with **Load unpacked**. The archive
+includes the extension, license and privacy policy.
+
 ## Manual test checklist
 
 - Follow two sibling replies back to their shared parent.
