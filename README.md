@@ -63,14 +63,9 @@ place when it fits.
 - **Vote** with the arrows beside Reply. Click the highlighted arrow to undo
   your vote before voting the other way.
 
-<details>
-<summary>See the edit form and delete confirmation</summary>
-
 | Edit your comment | Confirm deletion |
 | --- | --- |
 | ![An edited question with Cancel and Save changes buttons](docs/edit.png) | ![Delete confirmation with Cancel and Delete comment buttons](docs/delete.png) |
-
-</details>
 
 You can have one inline draft open at a time. Collapsing a branch keeps your
 draft, but **refreshing the page clears it**. To use HN's own form in a new
