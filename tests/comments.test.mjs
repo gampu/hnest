@@ -24,7 +24,7 @@ const box = ".hnt-reply textarea";
 const submit = '.hnt-reply button[type="submit"]';
 const cancel = '.hnt-reply button[type="button"]';
 
-async function setup(t) {
+async function setup(t, { withSibling = false, depth = 0 } = {}) {
   const page = await browser.newPage();
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
@@ -35,6 +35,8 @@ async function setup(t) {
   page.setDefaultTimeout(5000);
   await page.setViewport({ width: 1000, height: 700 });
   const state = await intercept(page);
+  state.withSibling = withSibling;
+  state.depth = depth;
   const wait = selector => page.waitForSelector(selector, { visible: true });
   const open = async link => {
     await page.click(link);
@@ -256,4 +258,169 @@ test("timestamp links explain the permalink and preserve HN's exact time", async
     anchors.map(a => [a.getAttribute("href"), a.title]));
   assert.deepEqual(links[0], ["item?id=11", "Comment permalink\n2026-12-28T23:45:50"]);
   assert.deepEqual(links[1], ["item?id=12", "Comment permalink"]);
+});
+
+test("reopening a parent keeps its nested branch collapsed", async t => {
+  const { page } = await setup(t);
+  const parent = 'tr[id="11"] .hnt-toggle';
+  const child = 'tr[id="12"] .hnt-toggle';
+  const grandchild = 'tr[id="13"]';
+
+  await page.click(child);
+  assert.ok(await page.$eval(grandchild, row => row.hidden));
+  await page.click(parent);
+  assert.ok(await page.$eval(child, button => !button.getClientRects().length));
+
+  await page.click(parent);
+  assert.ok(await page.$eval(child, button => button.getClientRects().length > 0));
+  assert.equal(await page.$eval(child, button => button.getAttribute("aria-expanded")), "false");
+  assert.ok(await page.$eval(grandchild, row => row.hidden));
+
+  await page.click(child);
+  assert.ok(await page.$eval(grandchild, row => row.getClientRects().length > 0));
+});
+
+test("collapsing a branch leaves its next sibling visible", async t => {
+  const { page } = await setup(t, { withSibling: true });
+  const visibleComments = () => page.$$eval(".comtr", rows =>
+    rows.filter(row => row.querySelector(".comment").getClientRects().length).map(row => row.id));
+
+  assert.deepEqual(await visibleComments(), ["11", "12", "13", "15"]);
+  await page.click('tr[id="12"] .hnt-toggle');
+  assert.deepEqual(await visibleComments(), ["11", "15"]);
+});
+
+test("reply counts include descendants inside collapsed branches", async t => {
+  const { page } = await setup(t, { withSibling: true });
+  const visibleCounts = () => page.$$eval(".hnt-count", badges =>
+    badges.filter(badge => badge.getClientRects().length)
+      .map(badge => [badge.closest(".comtr").id, badge.textContent]));
+
+  assert.deepEqual(await visibleCounts(), []);
+  await page.click('tr[id="12"] .hnt-toggle');
+  assert.deepEqual(await visibleCounts(), [["12", "1 reply"]]);
+
+  // The root has two direct replies (12 and 15) and one hidden grandchild (13).
+  await page.click('tr[id="11"] .hnt-toggle');
+  assert.deepEqual(await visibleCounts(), [["11", "3 replies"]]);
+  await page.click('tr[id="11"] .hnt-toggle');
+  assert.deepEqual(await visibleCounts(), [["12", "1 reply"]]);
+});
+
+async function checkGuide(page, parent, children) {
+  const { guide, arms, targets } = await page.evaluate(async (parent, children) => {
+    // Allow ResizeObserver to update guides after initial layout, toggles or resizing.
+    await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+    const row = id => document.getElementById(id);
+    const guide = row(parent).querySelector(".hnt-guide");
+    return {
+      guide: guide.getBoundingClientRect().toJSON(),
+      arms: Array.from(guide.children, arm => arm.getBoundingClientRect().toJSON()),
+      targets: children.map(id => row(id).querySelector(".hnt-toggle").getBoundingClientRect().toJSON()),
+    };
+  }, parent, children);
+
+  assert.equal(arms.length, targets.length);
+  for (const [i, target] of targets.entries()) {
+    const label = `Guide from ${parent} to ${children[i]}`;
+    assert.ok(Math.abs(arms[i].bottom - (target.top + target.height / 2)) <= 1, label + " vertical alignment");
+    assert.ok(Math.abs(arms[i].right - target.left) <= 1, label + " horizontal alignment");
+  }
+  assert.ok(Math.abs(guide.bottom - arms.at(-1).bottom) <= 1, "Guide ends at the last reply");
+  return guide.height;
+}
+
+test("thread guides stay aligned when a nested branch folds and reopens", async t => {
+  const { page } = await setup(t, { withSibling: true });
+  const branch = 'tr[id="12"] .hnt-toggle';
+
+  const expanded = await checkGuide(page, 11, [12, 15]);
+  await checkGuide(page, 12, [13]);
+  await page.click(branch);
+  assert.ok(await checkGuide(page, 11, [12, 15]) < expanded);
+  assert.ok(await page.$eval(branch + " .hnt-guide", guide => !guide.getClientRects().length));
+
+  await page.click(branch);
+  assert.equal(await checkGuide(page, 11, [12, 15]), expanded);
+  await checkGuide(page, 12, [13]);
+});
+
+test("thread guides follow wrapped comments as the viewport shrinks and grows", async t => {
+  const { page } = await setup(t, { withSibling: true });
+  // Make the first branch wrap on narrow screens and push its sibling down.
+  await page.$eval('tr[id="12"] .commtext', comment => {
+    comment.textContent = "A longer reply that wraps across several lines on a phone. ".repeat(3);
+  });
+
+  async function resize(width) {
+    await page.setViewport({ width, height: 700 });
+    await checkGuide(page, 12, [13]);
+    return checkGuide(page, 11, [12, 15]);
+  }
+
+  const desktop = await resize(1000);
+  await resize(720);
+  const phone = await resize(375);
+  assert.ok(phone > desktop, "The guide grows as the first branch wraps");
+  assert.equal(await resize(1000), desktop);
+});
+
+test("a 12-level reply chain stays navigable on a phone", async t => {
+  const { page } = await setup(t, { depth: 12 });
+  await page.setViewport({ width: 375, height: 700 });
+
+  // The extra thread starts at 100, with each reply nested one level deeper.
+  for (let id = 100; id < 112; id++) {
+    await checkGuide(page, id, [id + 1]);
+  }
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+    "The deepest reply fits without horizontal scrolling");
+
+  const branch = 'tr[id="110"] .hnt-toggle';
+  const leaf = 'tr[id="112"] .comment';
+  await page.click(branch);
+  assert.equal(await page.$eval('tr[id="110"] .hnt-count', badge => badge.innerText), "2 replies");
+  assert.ok(await page.$eval(leaf, comment => !comment.getClientRects().length));
+
+  await page.click(branch);
+  await checkGuide(page, 111, [112]);
+  assert.ok(await page.$eval(leaf, comment => comment.getClientRects().length > 0));
+});
+
+test("clicking a vertical guide collapses only its own branch", async t => {
+  const { page } = await setup(t, { withSibling: true });
+
+  // Click the middle of the line below the toggle, beside the parent's guide.
+  await page.click('tr[id="12"] .hnt-guide');
+
+  const collapsed = await page.$$eval('.hnt-toggle[aria-expanded="false"]',
+    buttons => buttons.map(button => button.closest(".comtr").id));
+  assert.deepEqual(collapsed, ["12"]);
+  const visible = await page.$$eval(".comtr", rows =>
+    rows.filter(row => row.getClientRects().length).map(row => row.id));
+  assert.deepEqual(visible, ["11", "12", "15"]);
+});
+
+test("hovering a guide highlights only its branch and author until the pointer leaves", async t => {
+  const { page } = await setup(t, { withSibling: true });
+  const styles = () => page.$$eval(".comtr", rows => Object.fromEntries(rows.map(row => {
+    const guide = row.querySelector(".hnt-guide");
+    const author = getComputedStyle(row.querySelector('.comhead > a[href^="user"]'));
+    return [row.id, {
+      line: guide && getComputedStyle(guide, "::before").borderLeftColor,
+      author: author.color,
+      decoration: author.textDecorationLine,
+    }];
+  })));
+
+  const before = await styles();
+  await page.hover('tr[id="12"] .hnt-guide');
+  const hovered = await styles();
+  assert.notEqual(hovered[12].line, before[12].line);
+  assert.notEqual(hovered[12].author, before[12].author);
+  assert.equal(hovered[12].decoration, "underline");
+  for (const id of [11, 13, 15]) assert.deepEqual(hovered[id], before[id]);
+
+  await page.mouse.move(0, 0);
+  assert.deepEqual(await styles(), before);
 });

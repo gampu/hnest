@@ -17,7 +17,7 @@ function row(id, depth, own, height = 0) {
         ${id === 11 ? '<span id="unv_11"></span>' : ""}
         <span class="navs">
           ${own ? ` | <a href="edit?id=${id}">edit</a> | <a href="delete-confirm?id=${id}">delete</a>` : ""}
-          <a class="togg" onclick="this.closest('.comtr').classList.toggle('coll')">[-]</a>
+          <a class="togg" onclick="toggleThread(this.closest('.comtr'))">[-]</a>
         </span>
       </span>
       <div class="comment">
@@ -34,6 +34,19 @@ function discussion(state) {
     ${state.signedIn ? '<a id="me" href="user?id=sam">sam</a><a href="logout">logout</a>' : ""}
     <table class="fatitem"><tr><td class="subtext"><a href="user?id=sam">sam</a></td></tr></table>
     <script>
+      // HN hides descendants while preserving each branch's own collapsed state.
+      function toggleThread(row) {
+        row.classList.toggle("coll");
+        let hiddenBelow = Infinity;
+        for (const comment of row.closest(".comment-tree").rows) {
+          const depth = Number(comment.querySelector(".ind").getAttribute("indent"));
+          comment.hidden = depth > hiddenBelow;
+          if (!comment.hidden) {
+            hiddenBelow = comment.classList.contains("coll") ? depth : Infinity;
+          }
+        }
+      }
+
       // Model HN swapping vote links for an undo link.
       window.votes = [];
       function vote(direction) {
@@ -56,6 +69,9 @@ function discussion(state) {
       ${row(12, 1, false)}
       ${state.deleted ? "" : row(13, 2, true, state.siblingHeight)}
       ${state.replied ? row(14, 2, true, state.replyHeight) : ""}
+      ${state.withSibling ? row(15, 1, false) : ""}
+      ${state.depth ? Array.from({ length: state.depth + 1 }, (_, level) =>
+        row(100 + level, level, false)).join("") : ""}
     </table><div style="height:1500px"></div>`;
 }
 
