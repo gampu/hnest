@@ -11,6 +11,10 @@
     "48": "icons/hnest-48.png",
     "128": "icons/hnest-128.png"
   },
+  "background": {
+    "service_worker": "src/background.js"
+  },
+  "host_permissions": ["https://hnest-analytics.marcus-aurelius.workers.dev/*"],
   "content_scripts": [{
     "matches": ["https://news.ycombinator.com/item?*"],
     "css": ["src/threads.css", "src/actions.css", "src/editor.css"],

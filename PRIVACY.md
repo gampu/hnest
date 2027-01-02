@@ -1,10 +1,32 @@
 # HNest privacy policy
 
-Last updated December 28, 2026
+Last updated January 1, 2027
 
-HNest runs on [Hacker News](https://news.ycombinator.com/) discussion and
-comment pages. It has no analytics, tracking, or advertising. We don’t run
-a server that receives your data, and we don’t sell it.
+HNest changes how [Hacker News](https://news.ycombinator.com/) discussions
+look and counts installs and uninstalls. We don’t track your browsing, show
+ads, or sell your data.
+
+## Install and uninstall counts
+
+When your browser reports a fresh installation, HNest sends one empty HTTPS
+POST to `hnest-analytics.marcus-aurelius.workers.dev/install`. The extension
+requests access to that host for this purpose. Reinstalling can count again.
+Updates and reloads don’t trigger a count.
+
+When you remove HNest, the browser opens a thank-you page on the same
+host at `/uninstall#removed`. The page sends an empty POST to `/uninstall`.
+It saves a flag in the tab’s session storage to avoid counting refreshes.
+If the page fails to load or session storage is unavailable, the removal
+can go uncounted. Upgrading from an older version also enables this page.
+
+Neither POST includes cookies, HN account details, discussion content,
+or an HNest-generated identifier. Cloudflare processes network metadata such
+as your IP address and browser headers. Our Worker has logging disabled
+and stores only daily aggregate counts by UTC date in Cloudflare D1.
+It keeps no individual event records.
+
+To opt out before installing, remove the `background` and `host_permissions`
+entries from `manifest.json` before loading the unpacked extension.
 
 ## What HNest reads
 
@@ -45,8 +67,8 @@ return, the record can remain until the tab’s session ends.
 
 ## Limited Use
 
-HNest uses data only to help you read and participate in Hacker News
-discussions. Its use and transfer of user data comply with the Chrome Web
+HNest uses data to provide the discussion features and count installs
+and uninstalls. Its use and transfer of user data comply with the Chrome Web
 Store User Data Policy, including the [Limited Use requirements](https://developer.chrome.com/docs/webstore/program-policies/limited-use).
 
 ## Questions

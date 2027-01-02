@@ -4,9 +4,11 @@
 
 Use Node.js 22.12 or newer and an installed Chrome or Brave browser.
 Run the commands below from the repository root.
-The test suite loads the unpacked extension in a temporary browser profile.
-It intercepts HN requests with local fixtures and blocks DNS resolution for
-news.ycombinator.com. No HN account is needed.
+Each suite loads a temporary copy of HNest in a fresh browser profile.
+Comment tests omit the background worker and use local HN fixtures.
+Analytics tests point the background worker at a local HTTP server and
+block external DNS resolution. Neither suite needs an HN account or
+contacts the live counter.
 
 ```sh
 npm ci
