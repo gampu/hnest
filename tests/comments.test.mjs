@@ -128,11 +128,64 @@ test("delete defaults to Cancel, posts once and keeps the previous row steady", 
   assert.ok(Math.abs(before - await parentTop(page)) < 2);
 });
 
-test("edit preserves a failed draft and renders only safe formatting after retry", async t => {
+test("canceling an edit discards changes without posting or changing the comment", async t => {
+  const { page, state, open } = await setup(t);
+  await open(edit);
+  assert.equal(await page.$eval(box, field => field.value), original);
+  await page.type(box, "unsaved");
+  page.once("dialog", dialog => dialog.accept());
+  await page.click(cancel);
+
+  assert.equal(await page.$(box), null);
+  assert.ok(await page.$eval(edit, link => link === document.activeElement));
+  assert.equal(await page.$eval('tr[id="13"] .commtext', node => node.innerText), "Rendered text");
+  assert.deepEqual(state.posts, []);
+  await open(edit);
+  assert.equal(await page.$eval(box, field => field.value), original);
+});
+
+test("an older comment of yours keeps Reply when HN omits Edit and Delete", async t => {
   const { page, state, open, wait } = await setup(t);
-  await wait(".hnt-you");
-  assert.ok(await page.$(".hnt-op"));
-  assert.ok(await page.$(".age + .score"));
+  state.editExpired = true;
+  await page.reload();
+
+  const row = 'tr[id="13"]';
+  await wait(row + " .hnt-you");
+  const actions = await page.$$eval(row + " .hnt-actions :is(a, button)",
+    controls => controls.map(control => control.getAttribute("href")));
+  assert.deepEqual(actions, ["reply?id=13"]);
+
+  await open(row + ' .hnt-actions a[href="reply?id=13"]');
+  assert.equal(await page.$eval(box, field => field.closest(".comtr").id), "13");
+});
+
+test("an expired session on save keeps the edit draft and original comment intact", async t => {
+  const { page, state, open, wait } = await setup(t);
+  await open(edit);
+  await page.type(box, "unsaved changes");
+  const draft = await page.$eval(box, field => field.value);
+
+  state.signedIn = false;
+  await Promise.all([
+    page.waitForResponse(origin + "/login"),
+    page.click(submit),
+  ]);
+  await wait('.hnt-reply [role="alert"]');
+  assert.equal(page.url(), story);
+  assert.deepEqual(state.posts.map(post => post.path), ["/xedit"]);
+  assert.equal(await page.$eval('tr[id="13"] .commtext', node => node.innerText), "Rendered text");
+  assert.equal(await page.$eval(box, field => field.value), draft);
+  assert.equal(await page.$('input[name="acct"]'), null);
+  await page.type(box, "!");
+  assert.notEqual(await page.$eval(box, field => field.value), draft);
+  assert.ok(await page.$(submit + ":enabled"));
+});
+
+test("edit preserves a failed draft and renders only safe formatting after retry", async t => {
+  const { page, state, open, wait } = await setup(t, { depth: 1 });
+  const branch = 'tr[id="100"] .hnt-toggle';
+  await page.click(branch);
+  await page.waitForSelector(branch + '[aria-expanded="false"]');
   await open(edit);
   assert.equal(await page.$eval(box, field => field.value), original);
   assert.ok(await page.$(submit + ":disabled"));
@@ -157,6 +210,8 @@ test("edit preserves a failed draft and renders only safe formatting after retry
   assert.equal(state.posts.length, 1);
   assert.equal(state.posts[0].data.text, draft.replaceAll("\n", "\r\n"));
   assert.equal(page.url(), story);
+  assert.ok(await page.$(branch + '[aria-expanded="false"]'));
+  assert.ok(await page.$eval('tr[id="101"]', row => !row.getClientRects().length));
   assert.ok(await page.$(".commtext pre code"));
   assert.ok(await page.$(".commtext i"));
   assert.ok(await page.$('.commtext a[href="https://example.org/"]'));
@@ -167,6 +222,8 @@ test("draft survives collapse and declined discard, and Cancel returns focus", a
   const { page, open, wait } = await setup(t);
   await page.type("#story", "Top draft");
   await open(reply);
+  assert.equal(await page.$eval(box, field => field.closest(".comtr").id), "12");
+  assert.ok(await page.$eval(reply, link => link.hidden));
   assert.ok(await page.$eval(box, field => field === document.activeElement));
   await page.type(box, "   ");
   assert.ok(await page.$(submit + ":disabled"));
@@ -275,6 +332,83 @@ test("timestamp links explain the permalink and preserve HN's exact time", async
     anchors.map(a => [a.getAttribute("href"), a.title]));
   assert.deepEqual(links[0], ["item?id=11", "Comment permalink\n2026-12-28T23:45:50"]);
   assert.deepEqual(links[1], ["item?id=12", "Comment permalink"]);
+});
+
+test("a thread collapsed by HN on page load reopens with its replies and guides", async t => {
+  const { page, state, wait } = await setup(t, { withSibling: true });
+  state.collapsedRoot = true;
+  await page.reload();
+
+  const root = 'tr[id="11"]';
+  const toggle = root + " .hnt-toggle";
+  await wait(toggle + '[aria-expanded="false"]');
+  await wait(root + " .hnt-count");
+  assert.equal(await page.$eval(root + " .hnt-count", badge => badge.innerText), "3 replies");
+  const visibleRows = () => page.$$eval(".comtr", rows =>
+    rows.filter(row => row.getClientRects().length).map(row => row.id));
+  assert.deepEqual(await visibleRows(), ["11"]);
+
+  await page.click(toggle);
+  await wait(toggle + '[aria-expanded="true"]');
+  assert.deepEqual(await visibleRows(), ["11", "12", "13", "15"]);
+  await checkGuide(page, 11, [12, 15]);
+  await checkGuide(page, 12, [13]);
+});
+
+test("toggle buttons announce the next action, thread or comment, and author", async t => {
+  const { page } = await setup(t);
+  for (const [id, subject] of [["12", "thread by alex"], ["13", "comment by sam"]]) {
+    const toggle = await page.$(`tr[id="${id}"] .hnt-toggle`);
+    const checkName = async action => {
+      const node = await page.accessibility.snapshot({ root: toggle });
+      assert.equal(node.role, "button");
+      assert.equal(node.name, action + " " + subject);
+    };
+
+    await checkName("Collapse");
+    await toggle.click();
+    await checkName("Expand");
+    await toggle.click();
+    await checkName("Collapse");
+  }
+});
+
+test("collapsing a focused reply moves focus to the parent toggle and keeps it on reopen", async t => {
+  const { page, wait } = await setup(t);
+  const toggle = 'tr[id="12"] .hnt-toggle';
+  const child = 'tr[id="13"] .age a';
+  const focused = selector => page.$eval(selector, node => node === document.activeElement);
+
+  await page.focus(child);
+  assert.ok(await focused(child));
+  // Activate without a mouse press, which would focus the button before the handler runs.
+  await page.$eval(toggle, button => button.click());
+  await page.waitForSelector(child, { hidden: true });
+  assert.ok(await focused(toggle));
+
+  await page.keyboard.press("Enter");
+  await wait(child);
+  assert.ok(await focused(toggle));
+});
+
+test("the accessibility tree tracks expanded state and hides collapsed replies", async t => {
+  const { page } = await setup(t);
+  const toggle = await page.$('tr[id="12"] .hnt-toggle');
+  const replyLink = await page.$('tr[id="13"] .age a');
+
+  async function checkState(expanded) {
+    const button = await page.accessibility.snapshot({ root: toggle });
+    assert.equal(button.expanded, expanded);
+    const link = await page.accessibility.snapshot({ root: replyLink });
+    if (expanded) assert.equal(link.role, "link");
+    else assert.equal(link, null);
+  }
+
+  await checkState(true);
+  await toggle.click();
+  await checkState(false);
+  await toggle.click();
+  await checkState(true);
 });
 
 test("reopening a parent keeps its nested branch collapsed", async t => {
@@ -440,4 +574,96 @@ test("hovering a guide highlights only its branch and author until the pointer l
 
   await page.mouse.move(0, 0);
   assert.deepEqual(await styles(), before);
+});
+
+test("thread navigation hides only redundant links and their separators", async t => {
+  const { page } = await setup(t);
+  const nav = 'tr[id="12"] .navs';
+  const hidden = await page.$$eval(nav + " a[hidden]", links => links.map(a => a.textContent));
+  assert.deepEqual(hidden, ["root", "parent", "prev", "next"]);
+  assert.equal(await page.$eval(nav, node => node.innerText.trim()), "| flag");
+  assert.equal(await page.$eval(nav + ' a[href^="flag"]', link => link.href), origin + "/flag?id=12");
+  assert.equal(await page.$eval('tr[id="13"] .navs', node => node.innerText.trim()), "");
+});
+
+test("OP and You follow the story submitter and signed-in account independently", async t => {
+  const { page, state, wait } = await setup(t);
+  const badges = () => page.$$eval(".hnt-op, .hnt-you", nodes =>
+    nodes.map(node => [node.closest(".comtr").id, node.textContent]));
+  assert.deepEqual(await badges(), [["13", "OP"], ["13", "You"]]);
+  assert.equal(await page.$eval('tr[id="13"] .age + .score', score => score.innerText), "1 point");
+
+  state.submitter = "alex";
+  await page.reload();
+  await wait(reply);
+  assert.deepEqual(await badges(), [["11", "OP"], ["12", "OP"], ["13", "You"]]);
+
+  state.signedIn = false;
+  await page.reload();
+  await wait(reply);
+  assert.deepEqual(await badges(), [["11", "OP"], ["12", "OP"]]);
+});
+
+test("an upvote still works when HN offers neither reply nor downvote", async t => {
+  const { page, state, wait } = await setup(t);
+  state.limited = true;
+  await page.reload();
+  const actions = 'tr[id="11"] .hnt-actions';
+  await wait(actions + " .hnt-up");
+  assert.equal(await page.$(actions + " .hnt-down"), null);
+  assert.equal(await page.$(actions + ' a[href^="reply"]'), null);
+  await page.click(actions + " .hnt-up");
+  await wait(actions + ' .hnt-up[aria-pressed="true"]');
+  await page.click(actions + " .hnt-up");
+  assert.deepEqual(await page.evaluate(() => window.votes), ["up", "un"]);
+});
+
+test("a deleted parent keeps its replies reachable without gaining comment actions", async t => {
+  const { page, state, wait } = await setup(t);
+  state.parentStatus = "deleted";
+  await page.reload();
+
+  const parent = 'tr[id="12"]';
+  const child = 'tr[id="13"] .hnt-actions a[href^="reply"]';
+  await wait(child);
+  assert.equal(await page.$eval(parent + " .comment", node => node.innerText), "[deleted]");
+  assert.equal(await page.$(parent + " .hnt-actions"), null);
+
+  await page.click(parent + " .hnt-toggle");
+  await page.waitForSelector(child, { hidden: true });
+  await page.click(parent + " .hnt-toggle");
+  await wait(child);
+  await page.click(child);
+  await wait(box);
+  assert.equal(await page.$eval(box, field => field.closest(".comtr").id), "13");
+});
+
+test("a visible dead comment retains its label and text without gaining actions", async t => {
+  const { page, state, wait } = await setup(t);
+  state.parentStatus = "dead";
+  await page.reload();
+
+  const parent = 'tr[id="12"]';
+  const toggle = parent + " .hnt-toggle";
+  const text = parent + " .commtext";
+  await wait(toggle);
+  await page.click(toggle);
+  await page.waitForSelector(text, { hidden: true });
+  await page.click(toggle);
+  await wait(text);
+
+  assert.match(await page.$eval(parent + " .comhead", head => head.innerText), /\[dead\]/);
+  assert.equal(await page.$eval(text, node => node.innerText), "Visible dead comment");
+  assert.equal(await page.$(parent + " .hnt-actions"), null);
+});
+
+test("a comment permalink keeps You without treating the parent author as OP", async t => {
+  const { page, wait } = await setup(t);
+  await Promise.all([
+    page.waitForNavigation(),
+    page.click('tr[id="11"] .age a'),
+  ]);
+  assert.equal(page.url(), origin + "/item?id=11");
+  await wait('tr[id="13"] .hnt-you');
+  assert.equal(await page.$(".hnt-op"), null);
 });

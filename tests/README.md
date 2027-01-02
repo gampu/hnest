@@ -19,6 +19,28 @@ BROWSER=/usr/bin/brave-browser npm test
 The default browser is `/usr/bin/google-chrome`. Set `BROWSER` to the path
 of another executable as needed. The extension runs without Node or Puppeteer.
 
+### What the browser tests cover
+
+[Comment tests](comments.test.mjs) use [sample HN pages](fixtures.mjs) to
+reproduce situations that can be hard to find on a live discussion.
+
+- **Thread navigation.** Check guide alignment, nested reply counts, and
+  branches that HN has already collapsed. Exercise deep threads on narrow
+  screens and check that hiding navigation links leaves other actions intact.
+- **Comment identity and permissions.** Check OP and You badges, including
+  comment permalinks without a story byline. Exercise deleted and dead
+  comments and cases where HN omits Reply, Downvote, Edit, or Delete.
+- **Comment actions.** Vote and undo, open inline forms, cancel edits, and
+  recover drafts after failed saves or expired sessions. Check the reading
+  position after replies and deletions.
+- **Accessibility.** Inspect button names and expanded states in the
+  browser’s accessibility tree. Check that collapsed replies leave the tree
+  and that focus stays on the toggle when a thread reopens.
+
+[Analytics tests](analytics.test.mjs) check which requests the extension
+sends on install, reload, update, and removal. They also cover direct visits
+to the uninstall page, refreshes, and lost responses.
+
 ## Analytics Worker tests
 
 Use Node.js 24 and run these commands from the repository root.
@@ -31,6 +53,10 @@ npm ci --ignore-scripts
 npm test
 ```
 
+[Worker tests](../worker/tests/analytics.test.mjs) check daily totals,
+concurrent updates, UTC date boundaries, rejected requests, and failed
+database writes.
+
 ## GitHub Actions
 
 [HNest CI](https://github.com/gampu/hnest/actions/workflows/ci.yml) runs
@@ -42,16 +68,26 @@ After all three jobs pass on a push, the workflow uploads `hnest.zip` under
 the ZIP and select the extracted folder with **Load unpacked**. The archive
 includes the extension, license and privacy policy.
 
-## Manual test checklist
+## Manual checks on Hacker News
 
-- Follow two sibling replies back to their shared parent.
-- Collapse a nested branch and verify that the next sibling remains visible.
-- Reopen the branch and check that lines realign after resizing the window.
-- Check that root, parent, prev and next are hidden without stray separators.
-- Verify that voting, reply links and comment permalinks remain accessible.
-- Check that a signed-in reply opens under the intended comment and Cancel
-  restores the link. Signed-out users should still see HN's normal login flow.
-- Check that Edit opens the original text and Cancel leaves it unchanged.
-- Save a formatted edit and verify the discussion URL and collapsed branches
-  stay unchanged. If saving fails, check that the draft remains editable.
-- Check that opening Delete focuses Cancel and cancelling preserves the comment.
+Use a live discussion to check how HNest works with HN’s current markup,
+your account permissions, and your browser settings. Posting, voting,
+editing, and deleting affect your real account.
+
+- Follow two sibling replies back to their parent. Collapse one branch,
+  reopen it, and check guide alignment at different zoom levels.
+- Check that OP and You badges are readable and that no stray separators
+  appear where HNest hides root, parent, prev, and next.
+- Open a timestamp link. Verify it leads to the intended comment and that
+  the parent author doesn’t automatically get an OP badge.
+- With a screen reader, focus a thread toggle and press Enter twice.
+  Listen for the action and author. Check that you can navigate the replies
+  only while the thread is expanded.
+- While signed out, check that Reply follows HN’s login flow. While signed
+  in, open Reply, cancel it, and verify focus returns to the link.
+- On your own editable comment, change the draft and click Cancel. Confirm
+  that HNest asks before discarding changes and preserves the original text.
+- If you save an edit, check that only the intended comment changes and
+  that the discussion URL and collapsed branches stay the same.
+- Open Delete and check that Cancel has focus. Press Enter and verify that
+  the comment remains visible.
