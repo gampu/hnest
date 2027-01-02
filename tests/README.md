@@ -17,15 +17,27 @@ BROWSER=/usr/bin/brave-browser npm test
 ```
 
 The default browser is `/usr/bin/google-chrome`. Set `BROWSER` to the path
-of another executable as needed. Only the tests require Node and Puppeteer.
+of another executable as needed. The extension runs without Node or Puppeteer.
+
+## Analytics Worker tests
+
+Use Node.js 24 and run these commands from the repository root.
+Miniflare runs the Worker with an isolated local D1 database.
+The tests require no Cloudflare credentials.
+
+```sh
+cd worker
+npm ci --ignore-scripts
+npm test
+```
 
 ## GitHub Actions
 
 [HNest CI](https://github.com/gampu/hnest/actions/workflows/ci.yml) runs
-the same tests in parallel on Chrome and Brave for pull requests targeting
-`main` and pushes to `main`.
+the Chrome, Brave, and Worker tests in parallel for pull requests
+targeting `main` and pushes to `main`.
 
-After both browsers pass on a push, the workflow uploads `hnest.zip` under
+After all three jobs pass on a push, the workflow uploads `hnest.zip` under
 **Artifacts** on the run page. Sign in to GitHub to download it. Extract
 the ZIP and select the extracted folder with **Load unpacked**. The archive
 includes the extension, license and privacy policy.
