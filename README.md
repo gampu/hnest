@@ -7,8 +7,6 @@ HNest is a Chrome and Brave extension that makes it easier to follow long
 to its parent, fold away a branch you've finished reading, or write a reply
 right under the comment.
 
-[![Watch the HNest demo (1 minute 46 seconds, MP4, 8 MB)](docs/demo-preview.png)](docs/hnest-demo.mp4?raw=true)
-
 ## See the difference
 
 Who is **pinecone** replying to in this sample discussion? Follow the orange
@@ -27,8 +25,8 @@ page, remove the `background` and `host_permissions` entries from
 `manifest.json` before loading the folder.
 See [how the counter works](PRIVACY.md#install-and-uninstall-counts).
 
-1. [Download the ZIP](https://github.com/gampu/hnest/archive/refs/heads/main.zip)
-   and unzip it somewhere you can leave the folder. You can also clone this repository.
+1. [Download hnest.zip](https://github.com/gampu/hnest/releases/latest/download/hnest.zip)
+   and extract it to a folder you’ll keep on your computer.
 2. Open `chrome://extensions` in Chrome or `brave://extensions` in Brave.
 3. Turn on **Developer mode**, click **Load unpacked**, and select the
    folder that contains `manifest.json`.
