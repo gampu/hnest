@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en" op="item">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Show HN: HNest | Sample discussion</title>
+
+<style>
+  body { margin: 0; background: #f6f6ef; font: 10pt Verdana, Arial, sans-serif; }
+  a { color: inherit; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  td { padding: 0; }
+  .comhead, .subtext { font-size: 8pt; color: #828282; }
+  .subtext { margin-top: 3px; }
+  .comment { font-size: 9pt; }
+  .votearrow { margin: 4px 3px; border: 5px solid transparent; border-top: 0; border-bottom: 9px solid #929288; }
+  .votelinks { font-size: 9pt; color: #ff6600; text-align: center; }
+  .ind { vertical-align: top; }
+  .reply a { text-decoration: underline; }
+  main { margin: 0 auto; max-width: 940px; padding-bottom: 340px; }
+  header { background: #ff6600; padding: 3px; display: flex; align-items: center; gap: 5px; }
+  header b { font: 14px/17px Arial; border: 1px solid white; width: 17px; text-align: center; color: white; }
+  header small { margin-left: auto; font: bold 10px Verdana, Arial, sans-serif; letter-spacing: 1px; padding-right: 8px; }
+  .fatitem { padding: 16px 11px 12px; }
+  .comment-tree { padding: 0 6px; }
+  .comhead { line-height: 18px; }
+  .comment { margin-top: 4px; line-height: 17px; }
+  .comtr.coll .comment { display: none; }
+  .default { padding-bottom: 11px; }
+  .reply p { margin: 7px 0 10px; }
+  .ind img { display:block; height: 1px; }
+</style>
+<main>
+  <header class="pagetop"><b>Y</b><strong>Hacker News</strong> new | past | comments | ask | show | jobs | submit
+    <small>SAMPLE DISCUSSION</small>
+  </header>
+  <div class="fatitem">
+    <div class="title">Show HN: HNest – Follow long Hacker News discussions in Chrome and Brave
+      <span class="sitebit comhead">(github.com/gampu/hnest)</span>
+    </div>
+    <div class="subtext">by <a href="user?id=avrgamp">avrgamp</a> 1 hour ago | hide | past | favorite | <span id="total"></span> comments</div>
+  </div>
+  <a hidden id="me" href="user?id=avrgamp">avrgamp</a><a hidden href="logout">logout</a>
+  <table class="comment-tree"><tbody></tbody></table>
+</main>
+<script>
+  // Original discussion for recording. Each row names its direct parent.
+  const comments = [
+    [101, null, "mapfold", 46, "I always lose the parent comment in long threads. Is there a way to trace a reply back to it?"],
+    [102, 101, "avrgamp", 41, "Hover over the line beside the reply. It lights up all the way back to the author."],
+    [103, 102, "fernpath", 34, "What happens if I click the line?"],
+    [104, 103, "avrgamp", 28, "It folds that branch. Click the plus to open it again."],
+    [105, 101, "pinecone", 23, "Same here. I usually scroll up and down a few times just to find the question."],
+    [106, 105, "cedarloop", 19, "Does it remember which branches I closed?"],
+    [107, null, "inkrail", 16, "Can I reply without leaving the discussion? I like to keep the original comment in view."],
+    [108, null, "northpath", 12, "How does it look in a narrow window? I keep HN next to my editor."],
+    [109, 108, "fernpath", 9, "Try resizing this thread. The indentation gets smaller."],
+    [110, 109, "mapfold", 6, "Do the lines still match up when the text wraps onto a second or third line?"],
+    [111, 110, "northpath", 4, "Yes, even on the deeper replies."],
+  ];
+  // Posted reply
+  document.querySelector("#total").textContent = comments.length;
+  const tree = document.querySelector(".comment-tree tbody");
+  const depths = new Map();
+  for (const [id, parent, author, minutes, body] of comments) {
+    const own = author === document.querySelector("#me").textContent;
+    const depth = parent ? depths.get(parent) + 1 : 0;
+    depths.set(id, depth);
+    const siblings = comments.filter(c => c[1] === parent);
+    const index = siblings.findIndex(c => c[0] === id);
+    let root = parent;
+    while (depths.get(root) > 0) root = comments.find(c => c[0] === root)[1];
+    const nav = [["root", depth > 1 && root], ["parent", parent],
+      ["prev", siblings[index - 1]?.[0]], ["next", siblings[index + 1]?.[0]]];
+    const links = nav.filter(([label, target]) => label && target)
+      .map(([label, target]) => ` | <a href="#${target}">${label}</a>`).join("");
+    const row = tree.insertRow();
+    row.id = id;
+    row.className = "athing comtr";
+    row.innerHTML = `<td><table><tr>
+      <td class="ind" indent="${depth}"><img width="${depth * 40}" alt="" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></td>
+      <td valign="top" class="votelinks">${own ? "*" : `<a id="up_${id}" href="#"><div class="votearrow"></div></a>`}</td>
+      <td class="default">
+        <span class="comhead">${own ? '<span class="score">1 point</span> by ' : ""}<a href="user?id=${author}">${author}</a>
+          <span class="age" title="2027-01-02T12:${(60 - minutes) % 60}:00"><a href="item?id=${id}">${minutes ? minutes + " minutes ago" : "just now"}</a></span>
+          <span id="unv_${id}"></span><span class="navs">${links}${own ? ` | <a href="edit?id=${id}">edit</a> | <a href="delete-confirm?id=${id}">delete</a>` : ""}
+          <a class="togg" href="#">[–]</a></span>
+        </span>
+        <div class="comment"><div class="commtext c00">${body}</div>
+          <div class="reply"><p><font size="1"><u><a href="reply?id=${id}">reply</a></u></font></p></div>
+        </div>
+      </td></tr></table></td>`;
+    // Simulate HN's native links and undo state entirely within the sample.
+    if (!own) {
+      const up = row.querySelector(".votelinks a");
+      const undo = row.querySelector("#unv_" + id);
+      function vote(direction) {
+        undo.replaceChildren();
+        if (direction) {
+          const link = document.createElement("a");
+          link.textContent = direction === "up" ? "unvote" : "undown";
+          link.href = "#";
+          link.onclick = () => vote(null);
+          undo.append(link);
+        }
+        return false;
+      }
+      up.onclick = () => vote("up");
+      if (id === 103) {
+        const down = up.cloneNode(true);
+        down.id = "down_" + id;
+        down.firstElementChild.style.transform = "rotate(180deg)";
+        down.onclick = () => vote("down");
+        up.after(down);
+      }
+    }
+    row.querySelector(".togg").onclick = event => {
+      event.preventDefault();
+      row.classList.toggle("coll");
+      let folded = Infinity;
+      for (const child of tree.rows) {
+        const level = depths.get(Number(child.id));
+        child.hidden = level > folded;
+        if (!child.hidden) folded = child.classList.contains("coll") ? level : Infinity;
+      }
+    };
+  }
+</script>
+</html>

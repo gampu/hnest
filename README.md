@@ -7,6 +7,8 @@ HNest is a Chrome and Brave extension that makes it easier to follow long
 to its parent, fold away a branch you've finished reading, or write a reply
 right under the comment.
 
+[![Watch the HNest demo (1 minute 46 seconds, MP4, 8 MB)](docs/demo-preview.png)](docs/hnest-demo.mp4?raw=true)
+
 ## See the difference
 
 Who is **pinecone** replying to in this sample discussion? Follow the orange
@@ -54,24 +56,14 @@ Sign in to Hacker News to vote and comment. HNest shows the actions HN makes
 available for each comment. If HN hasn't offered a reply link or a downvote
 arrow, you won't see one in HNest either.
 
-Click **Reply** to write beneath a comment. Here, the first branch is folded
-away so you can see pinecone’s comment while you type.
-
-<img src="docs/reply.png" width="630" alt="Inline reply to pinecone with the upvote highlighted and two replies collapsed under fernpath">
-
-After you post, HNest brings your reply into view and keeps the parent in
-place when it fits.
-
+- **Reply** opens an editor beneath the comment. After you post, HNest brings
+  your reply into view and keeps the parent in place when it fits.
 - **Edit** lets you change your original text, including its formatting.
   Saving updates the comment in place. If HNest can't confirm the save,
   it keeps your draft open.
 - **Delete** asks you to confirm, then returns you to your reading position.
 - **Vote** with the arrows beside Reply. Click the highlighted arrow to undo
   your vote before voting the other way.
-
-| Edit your comment | Confirm deletion |
-| --- | --- |
-| ![An edited question with Cancel and Save changes buttons](docs/edit.png) | ![Delete confirmation with Cancel and Delete comment buttons](docs/delete.png) |
 
 You can have one inline draft open at a time. Collapsing a branch keeps your
 draft, but **refreshing the page clears it**. To use HN's own form in a new
@@ -97,5 +89,7 @@ The [testing guide](tests/README.md) covers automated tests and manual checks.
 
 ## License
 
-[MIT](LICENSE). HNest is an independent project unaffiliated with Hacker News
+[MIT](LICENSE).
+
+HNest is an independent project unaffiliated with Hacker News
 or Y Combinator.
