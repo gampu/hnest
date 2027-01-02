@@ -1,10 +1,24 @@
 import assert from "node:assert/strict";
+import { cp, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { after, before, test } from "node:test";
 import { launch } from "puppeteer-core";
 import { intercept, origin, original } from "./fixtures.mjs";
 
 let browser;
+let extension;
 before(async () => {
+  // Install only the content scripts. A fresh test profile must never count as an install.
+  extension = await mkdtemp(join(tmpdir(), "hnest-test-"));
+  const manifest = JSON.parse(await readFile("manifest.json", "utf8"));
+  delete manifest.background;
+  delete manifest.host_permissions;
+  await writeFile(join(extension, "manifest.json"), JSON.stringify(manifest));
+  for (const dir of ["src", "icons"]) {
+    await cp(dir, join(extension, dir), { recursive: true });
+  }
+
   browser = await launch({
     executablePath: process.env.BROWSER || "/usr/bin/google-chrome",
     headless: true,
@@ -12,9 +26,12 @@ before(async () => {
     enableExtensions: true,
     args: ["--host-resolver-rules=MAP news.ycombinator.com ~NOTFOUND", "--disable-background-networking"],
   });
-  await browser.installExtension(process.cwd());
+  await browser.installExtension(extension);
 });
-after(() => browser?.close());
+after(async () => {
+  await browser?.close();
+  if (extension) await rm(extension, { recursive: true, force: true });
+});
 
 const story = origin + "/item?id=1";
 const reply = 'tr[id="12"] .hnt-actions a[href^="reply"]';

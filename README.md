@@ -19,6 +19,12 @@ reply at the bottom.
 
 ## Install HNest
 
+HNest counts installs and uninstalls. Removing the extension opens a
+thank-you page that records the uninstall. To skip both counts and the
+page, remove the `background` and `host_permissions` entries from
+`manifest.json` before loading the folder.
+See [how the counter works](PRIVACY.md#install-and-uninstall-counts).
+
 1. [Download the ZIP](https://github.com/gampu/hnest/archive/refs/heads/main.zip)
    and unzip it somewhere you can leave the folder. You can also clone this repository.
 2. Open `chrome://extensions` in Chrome or `brave://extensions` in Brave.
@@ -75,7 +81,8 @@ tab, Ctrl-click or Cmd-click the action link.
 
 HNest sends your votes and submitted comments directly to Hacker News.
 It keeps your reading position in the tab’s session storage after a reply
-or deletion. There’s no tracking, analytics, or advertising.
+or deletion. The counters receive no HN activity or account details.
+HNest doesn’t track your browsing or show ads.
 
 Read the [privacy policy](PRIVACY.md) for details.
 
